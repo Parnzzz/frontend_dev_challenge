@@ -19,7 +19,9 @@ class _PickupCountdownState extends State<PickupCountdown> {
   void initState() {
     super.initState();
     Timer.periodic(const Duration(seconds: 1), (_) {
-      setState(() {});
+      if(mounted) {
+        setState(() {});
+      }
     });
   }
 
