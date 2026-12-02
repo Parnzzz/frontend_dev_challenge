@@ -63,3 +63,13 @@ Only responses belonging to the current generation are allowed to update the fee
     - Mode : Debug
 
 - Result Jank(slow frame) in every scroll &  low FPS
+
+### RES-106 · Wrong pickup times; "Pickup today" filter misses deals
+
+## Root Cause
+- Pickup timestamps were formatted directly without converting them from UTC to local time
+- The PickupWindow.isToday getter compared pickup dates using UTC timestamps instead of local dates.
+
+## Fix
+- Converted UTC pickup timestamps to local time using DateTime.toLocal() before formatting them for display.
+- Updated the PickupWindow.isToday getter to compare pickup dates using local dates.
