@@ -29,3 +29,16 @@ The ever() worker registered a listener on the shared cartService.itemCount obse
 ## Fix
 
 Store the Worker returned by ever() and dispose of it in the controller's onClose() lifecycle method.
+
+
+### RES-104 · Duplicate deals in the home feed
+
+## Root Cause
+Concurrent pagination and refresh requests caused inconsistent feed state. (Race Condition)
+
+## Fix
+Implemented a request generation ID to track refresh operations and prevent outdated pagination responses from modifying the current feed.
+
+When a refresh starts, the generation ID is incremented. Each pagination request captures the current generation ID and checks whether it is still valid before updating the feed.
+
+Only responses belonging to the current generation are allowed to update the feed.
