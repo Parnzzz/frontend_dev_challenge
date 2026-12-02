@@ -145,4 +145,33 @@ The Deal Details screen expected to receive a DealModel through Get.arguments. H
 - Test the application under different scenarios (IOS)
 - Review All feature performance
 - Break down large widgets into smaller, reusable widgets.
+
+
+### AI Usage Log
+## Tools Used
+
+- ChatGPT: Used to understand code, investigate bugs, discuss implementation approaches, review code, and debug Flutter issues.
+
+- Flutter Analyzer: Used to identify static analysis issues.
+
+- Flutter Test: Used to run automated tests.
+
+- Flutter DevTools and Debug Logs: Used to inspect runtime behavior and performance.
+
+## Wrong suggestion
+# RES-105 – AppBar PreferredSize
+- AI suggestion: The AI suggested wrapping the AppBar with Obx to limit reactive rebuilds.
+- Problem: Scaffold.appBar expects a PreferredSizeWidget, but Obx returns a regular Widget. This caused a type compatibility issue.
+- How I caught it:  I checked the Flutter analyzer/compiler error.
+- What I did instead: I wrapped Obx with PreferredSize and provided the AppBar's preferred height to satisfy the Scaffold.appBar requirement.
+
+# F-1 · Live flash-sale countdowns
+- AI suggestion: The AI identified that FlashSaleCountdown could trigger the parent's onExpired callback during initState(), causing the parent DealCard to call setState() while Flutter was still building widgets.
+
+- Problem: This caused a Flutter framework exception because DealCard was marked as needing to rebuild during the build phase.
+
+- How I caught it: I ran the application and inspected the Flutter runtime error logs.
+
+- What I did instead: I used WidgetsBinding.instance.addPostFrameCallback() to defer the expiration callback until after the current frame, and checked mounted before updating the parent widget's state.
+
  
