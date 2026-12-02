@@ -73,3 +73,13 @@ Only responses belonging to the current generation are allowed to update the fee
 ## Fix
 - Converted UTC pickup timestamps to local time using DateTime.toLocal() before formatting them for display.
 - Updated the PickupWindow.isToday getter to compare pickup dates using local dates.
+
+### RES-107 · Deep link opens to a crash
+
+## Root Cause
+The Deal Details screen expected to receive a DealModel through Get.arguments. However, opening the screen via a deep link only provided the id and source through URL parameters, causing Get.arguments to return null.
+
+## Fix
+- When opened via a deep link, retrieve the deal ID from Get.parameters and fetch the corresponding deal using dealRepo.fetchById(id).
+- Added loading and error states to handle asynchronous data loading and prevent accessing the deal before it is initialized.
+

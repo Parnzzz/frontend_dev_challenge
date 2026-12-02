@@ -19,8 +19,10 @@ class DealDetailsController extends GetxController {
     required this.analytics,
   });
 
-  late final DealModel deal;
+  //late final DealModel deal;
 
+  final Rxn<DealModel> _deal = Rxn<DealModel>();
+  DealModel? get deal => _deal.value;
 
   final _quantityLeft = RxnInt();
 
@@ -31,20 +33,19 @@ class DealDetailsController extends GetxController {
   final isLoading = true.obs;
   final loadError = RxnString();
 
+  final isExpired = false.obs;
+
   @override
   void onInit() {
     super.onInit();
-
-    deal = Get.arguments as DealModel;
-    _quantityLeft.value = deal.quantityLeft;
-    analytics.logEvent('deal_details_view', {
+    // deal = Get.arguments as DealModel;
+    // _quantityLeft.value = deal.quantityLeft;
+    /* analytics.logEvent('deal_details_view', {
       'deal_id': deal.id,
       'source': Get.parameters['source'] ?? 'unknown',
-    });
-
+    });*/
     // Whenever the cart changes, re-check this deal's remaining stock so the
     // details screen never shows stale availability.
-
     // ever(cartService.itemCount, (_) => _recheckAvailability());
 
     _cartWorker = ever(cartService.itemCount, (_) {
@@ -52,28 +53,59 @@ class DealDetailsController extends GetxController {
         _recheckAvailability();
       }
     });
-
+    unawaited(_initializeDeal());
   }
 
+  Future<void> _initializeDeal() async {
+    try {
+      final arguments = Get.arguments;
+
+      if (arguments is DealModel) {
+        _deal.value = arguments;
+      } else {
+        final id = int.tryParse(Get.parameters['id'] ?? '');
+
+        if (id == null) {
+          throw FormatException('Invalid or missing deal ID');
+        }
+
+        _deal.value = await dealRepo.fetchById(id);
+
+      }
+
+      _quantityLeft.value = _deal.value!.quantityLeft;
+
+      analytics.logEvent('deal_details_view', {
+        'deal_id': _deal.value!.id,
+        'source': Get.parameters['source'] ?? 'unknown',
+      });
+    } catch (e) {
+      loadError.value = e.toString();
+    } finally {
+      isLoading.value = false;
+    }
+  }
 
   Future<void> _recheckAvailability() async {
-    LogService.log('re-checking availability for deal ${deal.id}');
-    final fresh = await dealRepo.fetchById(deal.id);
+    LogService.log('re-checking availability for deal ${_deal.value!.id}');
+    final fresh = await dealRepo.fetchById(_deal.value!.id);
     _quantityLeft.value = fresh.quantityLeft;
   }
 
   void addToCart() {
-
-    cartService.add(deal);
+    if (isExpired.value) return;
+    cartService.add(_deal.value!);
     Get.snackbar(
       'Added to bag',
-      '${deal.name} — pick up ${deal.pickupWindow.label}',
+      '${_deal.value!.name} — pick up ${_deal.value!.pickupWindow.label}',
       snackPosition: SnackPosition.BOTTOM,
       duration: const Duration(seconds: 2),
     );
   }
 
-
+  void onExpired(){
+    isExpired.value = true;
+  }
 
   @override
   void onClose() {
