@@ -4,14 +4,27 @@ import 'package:get/get.dart';
 import '../../app_config.dart';
 import '../../model/deal_model.dart';
 import '../../routes/routes.dart';
+import '../common/widgets/flash_sale_countdown.dart';
 import 'the_network_image.dart';
 
 /// Deal card used in the home feed and search results.
-class DealCard extends StatelessWidget {
+class DealCard extends StatefulWidget {
   final DealModel deal;
   final String source;
 
   const DealCard({super.key, required this.deal, this.source = 'home'});
+
+
+  @override
+  State<DealCard> createState() => _DealCardState();
+}
+
+class _DealCardState extends State<DealCard> {
+
+  DealModel get deal => widget.deal;
+  String get source => widget.source;
+
+  bool _isExpired = false;
 
   @override
   Widget build(BuildContext context) {
@@ -31,25 +44,43 @@ class DealCard extends StatelessWidget {
             Stack(
               children: [
                 TheNetworkImage(url: deal.imageUrl, height: 160, width: double.infinity),
-                if (deal.isFlashSale)
-                  Positioned(
-                    top: 8,
-                    left: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.red.shade600,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: const Text(
-                        'FLASH SALE',
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold),
+                  if (deal.isFlashSale)
+                    Positioned(
+                      top: 8,
+                      left: 8,
+                      child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.red.shade600,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Row(
+                              spacing: 5,
+                              children: [
+                                Text(
+                                  _isExpired ? 'EXPIRED' : 'FLASH SALE',
+                                  style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold),
+                                ),
+                                if (!_isExpired)
+                                  FlashSaleCountdown(
+                                      key: ValueKey(deal.id),
+                                      endsAt: deal.flashSaleEndsAt,
+                                      color: Colors.white,
+                                      onExpired: () {
+                                        if(!mounted) return;
+                                        setState(() {
+                                          _isExpired = true;
+                                        });
+                                      }
+
+                                  )
+                              ]
+                          )
                       ),
                     ),
-                  ),
                 Positioned(
                   top: 8,
                   right: 8,

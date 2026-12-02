@@ -85,7 +85,8 @@ class CartScreen extends GetView<CartController> {
       }),
       bottomNavigationBar: Obx(() {
         if (cart.items.isEmpty) return const SizedBox.shrink();
-        return Container(
+        return SafeArea(
+            child: Container(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           color: Colors.white,
           child: Row(
@@ -116,7 +117,7 @@ class CartScreen extends GetView<CartController> {
               ),
             ],
           ),
-        );
+        ));
       }),
     );
   }

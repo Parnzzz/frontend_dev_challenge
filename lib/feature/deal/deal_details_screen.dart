@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../app_config.dart';
+import '../common/widgets/flash_sale_countdown.dart';
 import '../shared_widget/the_network_image.dart';
 import 'deal_details_controller.dart';
 
@@ -44,7 +45,24 @@ class DealDetailsScreen extends GetView<DealDetailsController> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(deal.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                      Row(children: [
+                        Expanded(
+                          child: Text(deal.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                        ),
+                        Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Colors.red.shade50,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: FlashSaleCountdown(
+                              endsAt: deal.flashSaleEndsAt,
+                              color: Colors.red,
+                              onExpired: (){
+                                controller.onExpired();
+                              },
+                            ))
+                      ]),
                       const SizedBox(height: 4),
                       Text(deal.storeName, style: TextStyle(fontSize: 15, color: Colors.grey.shade700)),
                       Text(deal.storeAddress, style: TextStyle(fontSize: 13, color: Colors.grey.shade500)),

@@ -83,3 +83,8 @@ The Deal Details screen expected to receive a DealModel through Get.arguments. H
 - When opened via a deep link, retrieve the deal ID from Get.parameters and fetch the corresponding deal using dealRepo.fetchById(id).
 - Added loading and error states to handle asynchronous data loading and prevent accessing the deal before it is initialized.
 
+### F-1 · Live flash-sale countdowns
+- Replaced the static "Ends soon" badge with a live countdown (mm:ss or hh:mm:ss) across the flash rail, home feed cards, and deal details screen.
+- Updated the deal state to "Expired" when the countdown reaches zero.
+- Disabled adding expired deals to the bag and automatically removed expired deals from the cart with a visible notification.
+- Scoped countdown updates to the countdown text to avoid unnecessary card and list rebuilds.
