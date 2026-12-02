@@ -9,44 +9,45 @@ This caused the UI to display results for a previous query instead of the latest
 
 ## Fix
 
-Implemented a 300ms debounce to reduce unnecessary API calls and a request ID mechanism to ensure that only the latest search request can update the search results and loading state.
+- Implemented a 300ms debounce to reduce unnecessary API calls and a request ID mechanism to ensure that only the latest search request can update the search results and loading state.
 
 ### RES-102 · Crash after leaving My orders
 
 ## Root Cause
 
-The screen attempted to call setState() after the widget had been disposed.
-The callback did not check whether the widget was still mounted before updating its state,
-resulting in a setState() called after dispose() exception when the user navigated away from the My Orders screen.
+- The screen attempted to call setState() after the widget had been disposed.
+- The callback did not check whether the widget was still mounted before updating its state,
+- resulting in a setState() called after dispose() exception when the user navigated away from the My Orders screen.
 
 ## Fix
 
-Added a mounted check before calling setState() to ensure that the widget is still part of the widget tree before updating its state.
+- Added a mounted check before calling setState() to prevent state updates after the widget has been disposed.
+- Cancelled the countdown Timer in dispose() to prevent unnecessary callbacks and resource usage.
 
 ### RES-103 — Requests pile up after browsing deal details
 
 ## Root Cause
 
-Each DealDetailsController registered a GetX ever() Worker listening to cartService.itemCount in onInit(). However, the Worker was not stored or disposed when the controller was closed.
-The ever() worker registered a listener on the shared cartService.itemCount observable every time a Deal Details controller was initialized. However, the worker was not disposed when the controller was closed.
+- Each DealDetailsController registered an ever() Worker to listen to cartService.itemCount in onInit(). 
+- However, the Worker was not stored or disposed of when the controller was closed. As a result, multiple listeners could accumulate and trigger duplicate availability requests.- 
 
 ## Fix
 
-Store the Worker returned by ever() and dispose of it in the controller's onClose() lifecycle method.
+- Store the Worker returned by ever() and dispose of it in the controller's onClose() lifecycle method.
 
 ### RES-104 · Duplicate deals in the home feed
 
 ## Root Cause
 
-Concurrent pagination and refresh requests caused inconsistent feed state. (Race Condition)
+- Concurrent pagination and refresh requests caused inconsistent feed state. (Race Condition)
 
 ## Fix
 
-Implemented a request generation ID to track refresh operations and prevent outdated pagination responses from modifying the current feed.
+- Implemented a request generation ID to track refresh operations and prevent outdated pagination responses from modifying the current feed.
 
-When a refresh starts, the generation ID is incremented. Each pagination request captures the current generation ID and checks whether it is still valid before updating the feed.
+- When a refresh starts, the generation ID is incremented. Each pagination request captures the current generation ID and checks whether it is still valid before updating the feed.
 
-Only responses belonging to the current generation are allowed to update the feed.
+- Only responses belonging to the current generation are allowed to update the feed.
 
 ### RES-105 · Home feed is janky and memory keeps climbing
 
@@ -70,7 +71,11 @@ Only responses belonging to the current generation are allowed to update the fee
     - Device : Vivo 19s
     - Mode : Debug
 
-- Result Jank(slow frame) in every scroll & low FPS
+### Before Optimization
+
+- Scrolling caused noticeable jank and low frame rates.
+- The entire home screen rebuilt frequently due to the broad Obx scope.
+
 
 ### RES-106 · Wrong pickup times; "Pickup today" filter misses deals
 
@@ -148,6 +153,7 @@ The Deal Details screen expected to receive a DealModel through Get.arguments. H
 
 
 ### AI Usage Log
+
 ## Tools Used
 
 - ChatGPT: Used to understand code, investigate bugs, discuss implementation approaches, review code, and debug Flutter issues.
@@ -159,6 +165,7 @@ The Deal Details screen expected to receive a DealModel through Get.arguments. H
 - Flutter DevTools and Debug Logs: Used to inspect runtime behavior and performance.
 
 ## Wrong suggestion
+
 # RES-105 – AppBar PreferredSize
 - AI suggestion: The AI suggested wrapping the AppBar with Obx to limit reactive rebuilds.
 - Problem: Scaffold.appBar expects a PreferredSizeWidget, but Obx returns a regular Widget. This caused a type compatibility issue.
