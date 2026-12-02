@@ -19,7 +19,7 @@ class DealDetailsScreen extends GetView<DealDetailsController> {
             pinned: true,
             flexibleSpace: FlexibleSpaceBar(
               background:
-                  TheNetworkImage(url: deal.imageUrl, fit: BoxFit.cover),
+              TheNetworkImage(url: deal.imageUrl, fit: BoxFit.cover),
             ),
           ),
           SliverToBoxAdapter(
@@ -54,10 +54,10 @@ class DealDetailsScreen extends GetView<DealDetailsController> {
                               decoration: TextDecoration.lineThrough)),
                       const Spacer(),
                       Obx(() => Chip(
-                            avatar: const Icon(Icons.inventory_2_outlined,
-                                size: 16),
-                            label: Text('${controller.quantityLeft ?? '-'} left'),
-                          )),
+                        avatar: const Icon(Icons.inventory_2_outlined,
+                            size: 16),
+                        label: Text('${controller.quantityLeft ?? '-'} left'),
+                      )),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -81,7 +81,7 @@ class DealDetailsScreen extends GetView<DealDetailsController> {
                                     fontSize: 13, color: Colors.grey)),
                             Text(
                               '${deal.pickupWindow.label}'
-                              '${deal.pickupWindow.isToday ? ' · today' : ''}',
+                                  '${deal.pickupWindow.isToday ? ' · today' : ''}',
                               style: const TextStyle(
                                   fontSize: 15, fontWeight: FontWeight.w600),
                             ),
@@ -112,9 +112,9 @@ class DealDetailsScreen extends GetView<DealDetailsController> {
                       spacing: 8,
                       children: deal.tags
                           .map((t) => Chip(
-                                label: Text(t),
-                                visualDensity: VisualDensity.compact,
-                              ))
+                        label: Text(t),
+                        visualDensity: VisualDensity.compact,
+                      ))
                           .toList(),
                     ),
                   ],

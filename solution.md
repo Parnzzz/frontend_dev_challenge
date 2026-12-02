@@ -16,6 +16,16 @@ The screen attempted to call setState() after the widget had been disposed.
 The callback did not check whether the widget was still mounted before updating its state,
 resulting in a setState() called after dispose() exception when the user navigated away from the My Orders screen.
 
-
 ## Fix
 Added a mounted check before calling setState() to ensure that the widget is still part of the widget tree before updating its state.
+
+### RES-103 — Requests pile up after browsing deal details
+
+## Root Cause
+
+Each DealDetailsController registered a GetX ever() Worker listening to cartService.itemCount in onInit(). However, the Worker was not stored or disposed when the controller was closed.
+The ever() worker registered a listener on the shared cartService.itemCount observable every time a Deal Details controller was initialized. However, the worker was not disposed when the controller was closed.
+
+## Fix
+
+Store the Worker returned by ever() and dispose of it in the controller's onClose() lifecycle method.

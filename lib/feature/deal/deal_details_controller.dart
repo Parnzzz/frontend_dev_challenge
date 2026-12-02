@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 
 import '../../model/deal_model.dart';
@@ -19,22 +21,40 @@ class DealDetailsController extends GetxController {
 
   late final DealModel deal;
 
+
   final _quantityLeft = RxnInt();
+
   int? get quantityLeft => _quantityLeft.value;
+
+  late Worker _cartWorker;
+
+  final isLoading = true.obs;
+  final loadError = RxnString();
 
   @override
   void onInit() {
     super.onInit();
+
     deal = Get.arguments as DealModel;
     _quantityLeft.value = deal.quantityLeft;
     analytics.logEvent('deal_details_view', {
       'deal_id': deal.id,
       'source': Get.parameters['source'] ?? 'unknown',
     });
+
     // Whenever the cart changes, re-check this deal's remaining stock so the
     // details screen never shows stale availability.
-    ever(cartService.itemCount, (_) => _recheckAvailability());
+
+    // ever(cartService.itemCount, (_) => _recheckAvailability());
+
+    _cartWorker = ever(cartService.itemCount, (_) {
+      if (!isLoading.value && loadError.value == null) {
+        _recheckAvailability();
+      }
+    });
+
   }
+
 
   Future<void> _recheckAvailability() async {
     LogService.log('re-checking availability for deal ${deal.id}');
@@ -43,6 +63,7 @@ class DealDetailsController extends GetxController {
   }
 
   void addToCart() {
+
     cartService.add(deal);
     Get.snackbar(
       'Added to bag',
@@ -50,5 +71,13 @@ class DealDetailsController extends GetxController {
       snackPosition: SnackPosition.BOTTOM,
       duration: const Duration(seconds: 2),
     );
+  }
+
+
+
+  @override
+  void onClose() {
+    _cartWorker.dispose();
+    super.onClose();
   }
 }
