@@ -88,3 +88,14 @@ The Deal Details screen expected to receive a DealModel through Get.arguments. H
 - Updated the deal state to "Expired" when the countdown reaches zero.
 - Disabled adding expired deals to the bag and automatically removed expired deals from the cart with a visible notification.
 - Scoped countdown updates to the countdown text to avoid unnecessary card and list rebuilds.
+
+
+### F-2 Impression tracking
+
+- Wrapped each DealCard with VisibilityDetector to monitor its visible fraction.
+- Added updateVisibility() to AnalyticsService to track visibility changes.
+- An impression is recorded only when a deal is at least 50% visible continuously for 1 second.
+- Used a Timer to ensure the visibility duration requirement is met. The timer is cancelled if visibility drops below 50% before the duration completes.
+- Used a session-level Set of deal IDs to prevent duplicate impressions across different screens.
+- Included the following properties in each deal_impression event:
+- Implemented event batching using FakeApiService.sendAnalyticsBatch(). Events are sent when either 10 events have accumulated or 15 seconds have passed since the first unsent event.

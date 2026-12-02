@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
 import '../../../app_config.dart';
 import '../../../model/deal_model.dart';
 import '../../../routes/routes.dart';
+import '../../../service/analytics_service.dart';
 import '../../common/widgets/flash_sale_countdown.dart';
 import '../../shared_widget/the_network_image.dart';
 
@@ -41,7 +43,17 @@ class FlashDealsSection extends StatelessWidget {
               final deal = deals[index];
               return SizedBox(
                 width: 200,
-                child: Card(
+                child:  VisibilityDetector(
+                  key: Key("flash-deal-${deal.id}"),
+                  onVisibilityChanged: (visibility) {
+                    Get.find<AnalyticsService>().updateVisibility(
+                      dealId: deal.id,
+                      visibleFraction: visibility.visibleFraction,
+                      source: 'flash_rail',
+                      position: index,
+                    );
+                  },
+                  child: Card(
                   color: Colors.white,
                   elevation: 0.5,
                   clipBehavior: Clip.antiAlias,
@@ -92,7 +104,7 @@ class FlashDealsSection extends StatelessWidget {
                     ),
                   ),
                 ),
-              );
+              ));
             },
           ),
         ),

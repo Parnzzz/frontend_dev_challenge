@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
 import '../../app_config.dart';
 import '../../routes/routes.dart';
+import '../../service/analytics_service.dart';
 import '../shared_widget/deal_card.dart';
 import '../shared_widget/shimmer_deal_card.dart';
 import 'home_controller.dart';
@@ -102,10 +104,20 @@ class HomeScreen extends GetView<HomeController> {
                     delegate: SliverChildBuilderDelegate(
                           (context, index) {
                         final deal = controller.visibleDeals[index];
-                        return DealCard(
+                        return VisibilityDetector(
+                          key: Key("home-deal-${deal.id}"),
+                         onVisibilityChanged: (visibility) {
+                             Get.find<AnalyticsService>().updateVisibility(
+                               dealId: deal.id,
+                               visibleFraction: visibility.visibleFraction,
+                               source: 'home_feed',
+                               position: index,
+                             );
+                         },
+                         child:  DealCard(
                           deal: deal,
                           source: 'home',
-                        );
+                        ));
                       },
                       childCount: controller.visibleDeals.length,
                     ),

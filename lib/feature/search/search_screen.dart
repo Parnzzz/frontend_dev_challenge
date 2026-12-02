@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
+import '../../service/analytics_service.dart';
 import '../shared_widget/deal_card.dart';
 import 'search_deals_controller.dart';
 
@@ -38,11 +40,22 @@ class SearchScreen extends GetView<SearchDealsController> {
         }
         return ListView.builder(
           itemCount: controller.results.length,
-          itemBuilder: (context, index) => DealCard(
+          itemBuilder: (context, index) =>
+              VisibilityDetector(
+                key: Key("search-${controller.results[index].id}"),
+                onVisibilityChanged: (visibility) {
+                  Get.find<AnalyticsService>().updateVisibility(
+                    dealId: controller.results[index].id,
+                    visibleFraction: visibility.visibleFraction,
+                    source: 'search',
+                    position: index,
+                  );
+                },
+                child: DealCard(
             deal: controller.results[index],
             source: 'search',
           ),
-        );
+        ));
       }),
     );
   }
