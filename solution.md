@@ -42,3 +42,24 @@ Implemented a request generation ID to track refresh operations and prevent outd
 When a refresh starts, the generation ID is incremented. Each pagination request captures the current generation ID and checks whether it is still valid before updating the feed.
 
 Only responses belonging to the current generation are allowed to update the feed.
+
+### RES-105 · Home feed is janky and memory keeps climbing
+
+## Root Cause
+- The entire Scaffold was wrapped in a single Obx. Since scrollOffset was updated continuously during scrolling, the entire home screen, including the feed and deal cards, was rebuilt repeatedly.
+- The home feed used a ListView with a predefined list of children, which caused all deal card widgets to be created upfront instead of lazily building only the visible items.
+- Deal images were loaded without specifying memory decode dimensions. Large source images could therefore consume more memory than necessary when displayed in smaller card layouts.
+
+## Fix
+
+- Scoped GetX Obx widgets to specific UI components, such as the AppBar and Floating Action Button, instead of wrapping the entire Scaffold.
+- Replaced the predefined list of children with CustomScrollView and SliverList using SliverChildBuilderDelegate. This allows deal cards to be built on demand instead of creating all items upfront.
+- Configured image decoding dimensions (memCacheWidth and memCacheHeight)
+
+## Verification
+# Performance Evidence
+- Test environment:
+    - Device : Vivo 19s
+    - Mode : Debug
+
+- Result Jank(slow frame) in every scroll &  low FPS

@@ -15,7 +15,13 @@ class HomeController extends GetxController {
   final flashDeals = <DealModel>[].obs;
   final isLoading = true.obs;
   final todayOnly = false.obs;
+
+
+
   final scrollOffset = 0.0.obs;
+
+  final showAppBarShadow = false.obs;
+  final showScrollToTop = false.obs;
 
   final scrollController = ScrollController();
   final refreshController = RefreshController();
@@ -29,9 +35,8 @@ class HomeController extends GetxController {
 
   bool get hasMore => _page < _totalPages;
 
-  List<DealModel> get visibleDeals => todayOnly.value
-      ? deals.where((d) => d.pickupWindow.isToday).toList()
-      : deals.toList();
+
+  List<DealModel> get visibleDeals => todayOnly.value ? deals.where((d) => d.pickupWindow.isToday).toList() : deals.toList();
 
   @override
   void onInit() {
@@ -41,7 +46,19 @@ class HomeController extends GetxController {
   }
 
   void _onScroll() {
-    scrollOffset.value = scrollController.offset;
+    // scrollOffset.value = scrollController.offset;
+    final offset = scrollController.offset;
+
+    final shouldShowShadow = offset > 4;
+    final shouldShowButton = offset > 800;
+
+    if (showAppBarShadow.value != shouldShowShadow) {
+      showAppBarShadow.value = shouldShowShadow;
+    }
+
+    if (showScrollToTop.value != shouldShowButton) {
+      showScrollToTop.value = shouldShowButton;
+    }
   }
 
   Future<void> _initialLoad() async {
@@ -119,8 +136,7 @@ class HomeController extends GetxController {
   }
 
   void scrollToTop() {
-    scrollController.animateTo(0,
-        duration: const Duration(milliseconds: 400), curve: Curves.easeOut);
+    scrollController.animateTo(0, duration: const Duration(milliseconds: 400), curve: Curves.easeOut);
   }
 
   @override
